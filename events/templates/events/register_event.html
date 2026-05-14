@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --muted: #64748b;
+            --border: #dbe3ef;
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --success-bg: #ecfdf3;
+            --success-text: #15803d;
+            --success-border: #86efac;
+            --error-bg: #fef2f2;
+            --error-text: #dc2626;
+            --error-border: #fecaca;
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 25%),
+                linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+            color: var(--secondary);
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(1180px, 92%);
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(219, 227, 239, 0.9);
+        }
+
+        .navbar-inner {
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.55rem;
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #60a5fa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+            transition: 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 56px 0 28px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .intro-card,
+        .form-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(219, 227, 239, 0.7);
+        }
+
+        .intro-card {
+            padding: 44px;
+            position: relative;
+            overflow: hidden;
+            background:
+                linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.02)),
+                #ffffff;
+        }
+
+        .intro-card::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            bottom: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.06);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .intro-card h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .intro-card p.lead {
+            color: var(--muted);
+            font-size: 1.03rem;
+            line-height: 1.8;
+            margin-bottom: 28px;
+            max-width: 560px;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .feature {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 16px;
+            background: #f8fbff;
+            border: 1px solid #e6eefb;
+            border-radius: 14px;
+        }
+
+        .feature-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), #60a5fa);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+        }
+
+        .feature h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Form */
+        .form-card {
+            padding: 36px 34px;
+        }
+
+        .form-header {
+            margin-bottom: 24px;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid var(--success-border);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        .error-summary {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid var(--error-border);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .error-summary ul {
+            margin-left: 18px;
+            margin-top: 8px;
+        }
+
+        .error-summary li {
+            margin-bottom: 5px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            background: #fff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .help-text {
+            margin-top: 7px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .field-error {
+            margin-top: 8px;
+            color: var(--error-text);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            padding: 15px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.24);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .secure-note {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 14px;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 36px;
+            padding: 22px 0 30px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .navbar-inner {
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .intro-card,
+            .form-card {
+                padding: 24px 20px;
+            }
+
+            .intro-card h1 {
+                font-size: 2rem;
+            }
+
+            .form-header h2 {
+                font-size: 1.6rem;
+            }
+
+            .nav-btn {
+                padding: 10px 14px;
+                font-size: 0.92rem;
+            }
+
+            .brand {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="#" class="brand">
+                <div class="brand-icon">E</div>
+                <span>Events</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#">Home</a>
+                <a href="#" class="active">Register</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+            </nav>
+
+            <a href="#" class="nav-btn">Join Event</a>
+        </div>
+    </header>
+
+    <main class="hero">
+        <div class="container">
+            <div class="hero-grid">
+
+                <!-- Left professional intro panel -->
+                <section class="intro-card">
+                    <span class="badge">Professional Event Registration</span>
+                    <h1>Reserve your spot with confidence.</h1>
+                    <p class="lead">
+                        Complete the registration form to join our event. Your information is
+                        securely submitted, validated, and stored to ensure a smooth registration experience.
+                    </p>
+
+                    <div class="feature-list">
+                        <div class="feature">
+                            <div class="feature-icon">✓</div>
+                            <div>
+                                <h3>Verified Registration</h3>
+                                <p>Your details are validated before submission to reduce errors and improve accuracy.</p>
+                            </div>
+                        </div>
+
+                        <div class="feature">
+                            <div class="feature-icon">🔒</div>
+                            <div>
+                                <h3>Secure Form Submission</h3>
+                                <p>CSRF protection and secure form handling help keep your registration safe.</p>
+                            </div>
+                        </div>
+
+                        <div class="feature">
+                            <div class="feature-icon">★</div>
+                            <div>
+                                <h3>Simple & Professional Experience</h3>
+                                <p>A clean and responsive registration page designed for a modern web application.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right form panel -->
+                <section class="form-card">
+                    <div class="form-header">
+                        <h2>Event Registration Form</h2>
+                        <p>Please fill in all required details below to complete your registration.</p>
+                    </div>
+
+                    {% if success %}
+                        <div class="success-message">
+                            Registration successful! Your details have been submitted.
+                        </div>
+                    {% endif %}
+
+                    {% if form.non_field_errors or form.errors %}
+                        <div class="error-summary">
+                            <strong>Please fix the following errors:</strong>
+                            <ul>
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                                {{ form.full_name }}
+                                <div class="help-text">Enter your complete name.</div>
+                                {% for error in form.full_name.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.email.id_for_label }}">Email Address</label>
+                                {{ form.email }}
+                                <div class="help-text">Use a valid Gmail account.</div>
+                                {% for error in form.email.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.age.id_for_label }}">Age</label>
+                                {{ form.age }}
+                                <div class="help-text">Applicants must be 18 years old and above.</div>
+                                {% for error in form.age.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.password.id_for_label }}">Password</label>
+                                {{ form.password }}
+                                <div class="help-text">Password must contain at least 8 characters.</div>
+                                {% for error in form.password.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Register Now</button>
+                        <div class="secure-note">Protected with CSRF security</div>
+                    </form>
+                </section>
+
+            </div>
+
+            <footer class="footer">
+                © 2024 Events. All rights reserved.
+            </footer>
+        </div>
+    </main>
+
+</body>
+</html>
