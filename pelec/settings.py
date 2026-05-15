@@ -23,9 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-!nh963i+0d+r$(9pmc0&+=+xu3z!v=#dsxcsm#lr)r09swe^=r'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['Sinderela21.pythonanywhere.com']
 
 
 # Application definition
@@ -119,9 +119,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
-
-
+# CORS Settings
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    "https://Sinderela21.pythonanywhere.com",
+    # Add your Vercel link here later: "https://your-app.vercel.app"
 ]
+
+# Static Files for PythonAnywhere
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
